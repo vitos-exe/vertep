@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вертеп 2026</title>
+<meta name="claude:search" content="Сценарій різдвяного вертепу з козою, чортеням, лікарем і батюшкою у вигляді сторінки для репетицій. Можна обрати свою роль і побачити лише свої репліки, перейти до потрібної сцени, відкрити пісні та список реквізиту. Світла біла тема з синіми та золотими акцентами. Інші назви: колядування, коляда, сценарій, репетиційний лист.">
+<style>
+:root{
+  /* Layout: sticky role bar on top, one readable column of scenes, songs set off as blocks */
+  --bg:#ffffff; --panel:#f3f6fb; --ink:#14213d; --muted:#5a6a88; --line:#d8e0ef;
+  --gold:#a36a00; --red:#d1432a;
+  --c-koza:#a36a00; --c-kozovod:#23805f; --c-chort:#d1432a; --c-bat:#7b4fd1; --c-likar:#1c70b8; --c-bereza:#c93a82; --c-vsi:#5a6a88; --c-baba:#96590f;
+  --display:"Playfair Display",Georgia,serif; --body:"Source Sans 3","Segoe UI",Arial,sans-serif;
+  --hdr:#e8eefa; --barbg:rgba(255,255,255,.95); --chipink:#fff; --notebg:#eef2f9;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#101a30; --panel:#18253f; --ink:#eef2fb; --muted:#9fb0cf; --line:#2a3a5c;
+  --gold:#f2c14e; --red:#e4572e;
+  --c-koza:#f2c14e; --c-kozovod:#7fc8a9; --c-chort:#ef6f5b; --c-bat:#c4a1ff; --c-likar:#6fb7f2; --c-bereza:#f29cc2; --c-vsi:#b8c4dd; --c-baba:#e0b27a;
+  --hdr:#0b1224; --barbg:rgba(16,26,48,.94); --chipink:#101a30; --notebg:#0d1630;
+  color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 var(--body)}
+a{color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<style>
+header{padding:40px 16px 24px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--hdr),var(--bg));position:relative}
+.theme{position:absolute;top:16px;right:16px;font:600 14px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
+.theme:hover{border-color:var(--muted)}
+.wrap{max-width:760px;margin:0 auto}
+.star{color:var(--gold);font-size:28px;line-height:1}
+h1{font:800 clamp(44px,9vw,76px)/1 var(--display);margin:8px 0 6px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:18px;color:var(--muted);font-size:15px}
+.meta b{color:var(--ink);font-weight:600}
+</style>
+<header>
+  <button type="button" class="theme" id="theme" aria-label="Перемкнути тему"></button>
+  <div class="wrap">
+    <div class="star" aria-hidden="true">✦</div>
+    <h1>Вертеп</h1>
+    <p class="sub">Сценарій колядування 2026. Розхід по ролях, пісні та реквізит.</p>
+    <div class="meta"><span><b>Дійові особи:</b> 8</span><span><b>Сцен:</b> 11</span><span><b>Пісень:</b> 5</span></div>
+  </div>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--barbg);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:10px 16px}
+.bar .wrap{display:flex;flex-direction:column;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chips .lbl{font-size:13px;color:var(--muted);margin-right:4px}
+.chip{font:600 14px var(--body);color:var(--ink);background:transparent;border:1.5px solid var(--cc,var(--line));border-radius:999px;padding:4px 12px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--cc,var(--gold));color:var(--chipink)}
+.chip.all{--cc:var(--muted)}
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:14px;color:var(--muted)}
+.tools label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.jump{display:flex;gap:4px;flex-wrap:wrap}
+.jump a{font-size:13px;text-decoration:none;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 8px}
+.jump a:hover{color:var(--ink);border-color:var(--muted)}
+</style>
+<nav class="bar" aria-label="Фільтр за роллю">
+  <div class="wrap">
+    <div class="chips" id="chips"><span class="lbl">Моя роль:</span></div>
+    <div class="tools">
+      <label><input type="checkbox" id="dirs" checked> Показувати ремарки</label>
+      <span class="jump" id="jump"></span>
+    </div>
+  </div>
+</nav>
+
+<style>
+section.cast{padding:32px 16px 8px}
+h2{font:600 28px/1.2 var(--display);margin:0 0 6px;text-wrap:balance}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:16px}
+.card{background:var(--panel);border-left:4px solid var(--cc);border-radius:6px;padding:12px 14px}
+.card h3{margin:0;font-size:18px;color:var(--cc)}
+.card .who{font-size:14px;color:var(--muted);margin-bottom:6px}
+.card ul{margin:0;padding-left:18px;font-size:15px}
+.card li{margin:2px 0}
+</style>
+<main>
+<section class="cast" id="cast">
+  <div class="wrap">
+    <h2>Дійові особи</h2>
+    <p class="sub">Натисніть роль угорі, щоб підсвітити лише її репліки.</p>
+    <div class="cards">
+      <div class="card" style="--cc:var(--c-koza)"><h3>Коза</h3><div class="who">Карина</div><ul><li>Маска (ще в Карини)</li><li>Мінімум слів, багато руху</li><li>Імпровізація й артистичність</li></ul></div>
+      <div class="card" style="--cc:var(--c-kozovod)"><h3>Козовод</h3><div class="who">Віталік</div><ul><li>Вуса, палка, шапка, як у діда</li><li>Голосить про козу</li><li>Спілкується з козою та господарями</li></ul></div>
+      <div class="card" style="--cc:var(--c-chort)"><h3>Чортеня</h3><div class="who">Софія</div><ul><li>Намагається забрати козу</li><li>Пакет з Albert Heijn, великий мішок</li></ul></div>
+      <div class="card" style="--cc:var(--c-bat)"><h3>Батюшка</h3><div class="who">Сашко</div><ul><li>Ряса: чорне плаття чи накидка з тканини</li><li>Великий хрест (можна блискучий)</li><li>Мітра на голову (<a href="https://ryza.com.ua/product-category/golovni-ubory/mitry/">натхнення</a>)</li><li>Книжка коновальця, замість ікони донат</li></ul></div>
+      <div class="card" style="--cc:var(--c-likar)"><h3>Лікар</h3><div class="who">Богдан</div><ul><li>Халат, аптечка, термометр (є у Влади)</li><li>Парацетамол</li><li>Дзвінок до huisartsenpost, рахунок за швидку</li></ul></div>
+      <div class="card" style="--cc:var(--c-bereza)"><h3>Береза</h3><div class="who">Влада</div><ul><li>Заводить пісні, координує коляду</li><li>Ходить із дзвоником</li></ul></div>
+      <div class="card" style="--cc:var(--c-vsi)"><h3>Колядувальники</h3><div class="who">Решта</div><ul><li>Співають, панікують, оплакують козу</li><li>Можна додати Звіздоношу, слів не обов’язково</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<style>
+section.scene{padding:36px 16px 8px}
+.scene .head{display:flex;gap:14px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:14px}
+.scene .n{font:800 34px var(--display);color:var(--gold);min-width:2ch}
+.scene h2{margin:0}
+.d{color:var(--muted);font-style:italic;margin:8px 0;padding-left:12px;border-left:2px solid var(--line);font-size:16px}
+.l{margin:10px 0;display:grid;grid-template-columns:104px 1fr;gap:10px;transition:opacity .15s}
+.l .s{font:600 13px var(--body);text-transform:uppercase;letter-spacing:.06em;color:var(--cc,var(--muted));padding-top:4px;text-align:right}
+.l .t{border-left:3px solid var(--cc,var(--line));padding-left:12px}
+.song{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:16px 0}
+.song h4{margin:0 0 8px;font:600 20px var(--display);color:var(--gold)}
+.song h4::before{content:"♪ ";}
+.song p{margin:0 0 8px}
+.song .refrain{color:var(--muted)}
+.song .src{font-size:14px;margin:8px 0 0}
+.dim .l,.dim .song,.dim .d{opacity:.22}
+.dim .hit{opacity:1}
+.dim .hit.song{border-color:var(--gold)}
+.nod .d{display:none}
+.note{font-size:15px;color:var(--muted);background:var(--notebg);border-radius:6px;padding:8px 12px;margin:10px 0}
+@media (max-width:520px){.l{grid-template-columns:1fr;gap:2px}.l .s{text-align:left}}
+</style>
+
+<section class="scene" id="s1" data-title="Хід">
+  <div class="wrap">
+    <div class="head"><span class="n">1</span><h2>Хід між будівлями</h2></div>
+    <div class="d hit" data-roles="vsi">Поки ходимо між будівлями, колядуємо.</div>
+    <div class="song hit" data-roles="vsi bereza">
+      <h4>Коляда йде</h4>
+      <p>Можна без тексту, лише «Коляда йде, Коляда йде». По дорозі можна хвалити дім і господарів.</p>
+      <p class="src"><a href="https://www.youtube.com/watch?v=dlwPRGOW7vo">Як співати</a></p>
+    </div>
+    <div class="l hit" data-roles="bereza" style="--cc:var(--c-bereza)"><div class="s">Береза</div><div class="t">Дозвольте заколядувати!</div></div>
+  </div>
+</section>
+
+<section class="scene" id="s2" data-title="Вітання">
+  <div class="wrap">
+    <div class="head"><span class="n">2</span><h2>Добрий вечір тобі</h2></div>
+    <div class="song hit" data-roles="vsi bereza">
+      <h4>Добрий вечір тобі</h4>
+      <p>Добрий вечір тобі, пане господарю, радуйся!</p>
+      <p class="refrain">Ой радуйся, земле, Син Божий народився!</p>
+      <p>Застеляйте столи, та все килимами, радуйся!</p>
+      <p class="refrain">Ой радуйся, земле, Син Божий народився!</p>
+      <p>Та кладіть калачі з ярої пшениці, радуйся!</p>
+      <p class="refrain">Ой радуйся, земле, Син Божий народився!</p>
+      <p>Хай святкує з нами вся наша родина, радуйся!</p>
+      <p class="refrain">Ой радуйся, земле, Син Божий народився!</p>
+      <p>Вся наша родина, славна Україна, радуйся!</p>
+      <p class="refrain">Ой радуйся, земле, Син Божий народився!</p>
+      <p class="src"><a href="https://youtu.be/SwrNRsce1XQ?si=NDQczYJI84lGfXPb">Як співати</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="s3" data-title="Коза">
+  <div class="wrap">
+    <div class="head"><span class="n">3</span><h2>Козовод веде козу</h2></div>
+    <div class="l hit" data-roles="kozovod" style="--cc:var(--c-kozovod)"><div class="s">Козовод</div><div class="t">Добрий вечір вам, та й господарям!<br>Ми не самі йдем, ми й козу ведем<br>Від хати до хати сіру, волохату,<br>З довгими ногами, з крутими рогами.<br>Чи дозволите козі поскакати?</div></div>
+    <div class="l hit" data-roles="vsi" style="--cc:var(--c-vsi)"><div class="s">Господарі</div><div class="t">Пускають.</div></div>
+    <div class="d hit" data-roles="koza kozovod">Коза роздивляється, трохи шкодить (козовод може трохи виховувати), підходить, грається, танцює.</div>
+    <div class="d hit" data-roles="vsi">У цей час інші співають.</div>
+    <div class="song hit" data-roles="vsi koza">
+      <h4>Го го го коза</h4>
+      <p>Го го го коза<br>Го го білая<br>Го го сірая<br>Го го бистрая</p>
+      <p>Ой розходися<br>Розвеселися<br>По цьому дому<br>По веселому</p>
+      <p>Де коза ходить, там жито родить.<br>Де не буває, там вилягає.<br>Де коза ногою, там жито копою,<br>Де коза рогом, там жито стогом.</p>
+      <p>Го го го коза<br>Го го білая<br>Го го сірая<br>Го го бистрая</p>
+      <p>Ой розходися<br>Розвеселися<br>По цьому дому<br>По веселому</p>
+      <p class="src"><a href="https://youtu.be/re9mR27lNPk?si=r7HsHHww_Xa8eVJY">Як співати</a>, звучатиме трохи інакше.</p>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="s4" data-title="Паніка">
+  <div class="wrap">
+    <div class="head"><span class="n">4</span><h2>Коза падає</h2></div>
+    <div class="d hit" data-roles="koza">Коза хапається за серце й падає. Всі зашуміли.</div>
+    <div class="note">Натхнення: <a href="https://www.youtube.com/watch?v=2yPcoJ72QmM&list=PLBBQj_2p6WKg9YeA4JXfsu4l-HlAo-SRj&index=13">відео</a></div>
+    <div class="l hit" data-roles="vsi" style="--cc:var(--c-vsi)"><div class="s">Всі крім кози</div><div class="t">Панікують. Наприклад: «Кізонько, миленька? Що з тобою? Тобі погано?»</div></div>
+    <div class="l hit" data-roles="bereza" style="--cc:var(--c-bereza)"><div class="s">Береза</div><div class="t">Діду, козоводе, ти її годував?</div></div>
+    <div class="l hit" data-roles="vsi" style="--cc:var(--c-vsi)"><div class="s">Хтось</div><div class="t">Дайте козі сала, щоби вона встала!</div></div>
+    <div class="l hit" data-roles="kozovod" style="--cc:var(--c-kozovod)"><div class="s">Козовод</div><div class="t">Та вона веган.</div></div>
+    <div class="l hit" data-roles="bereza" style="--cc:var(--c-bereza)"><div class="s">Береза</div><div class="t">Хто? Не матюкайся!</div></div>
+    <div class="l hit" data-roles="kozovod" style="--cc:var(--c-kozovod)"><div class="s">Козовод</div><div class="t">Веган! Їй треба капусту, морквинку ось.</div></div>
+    <div class="d hit" data-roles="kozovod koza">Намагається нагодувати. Коза відвертається чи чхає. Тут можна запитати аудиторію про ідеї.</div>
+    <div class="l hit" data-roles="vsi" style="--cc:var(--c-vsi)"><div class="s">Хтось</div><div class="t">Лежить коза і не сіпається… Людоньки, допоможіть, може, ви маєте ідеї?</div></div>
+    <div class="d hit" data-roles="vsi koza">Чекаємо на ідеї. Якщо є, пробуємо імпровізаційно. Коза мертва, але для імпровізації може відбиватися й сіпатися, а потім знову вмирати.</div>
+  </div>
+</section>
+
+<section class="scene" id="s5" data-title="Лікар">
+  <div class="wrap">
+    <div class="head"><span class="n">5</span><h2>Викликаємо лікаря</h2></div>
+    <div class="l hit" data-roles="vsi" style="--cc:var(--c-vsi)"><div class="s">Хтось</div><div class="t">Треба викликати лікаря. Дзвони до хаузартса.</div></div>
+    <div class="l hit" data-roles="baba" style="--cc:var(--c-baba)"><div class="s">Баба</div><div class="t">Хау-кого?? Хау-шо? (не чує)</div></div>
+    <div class="d hit" data-roles="kozovod likar">Козовод дістає телефон, набирає. Лікар імітує гудки: Press 1, Press 2.</div>
+    <div class="note">Телефонуємо в huisartsenpost, вибираємо пункти меню (закадровий голос, бажано нідерландською, можна вставити якийсь прикол). Можна запитати адресу в жителів, щоб викликати лікаря.</div>
+    <div class="d hit" data-roles="likar">Лікар приїжджає.</div>
+    <div class="l hit" data-roles="likar" style="--cc:var(--c-likar)"><div class="s">Лікар</div><div class="t">Де хвора? Що тут у вас сталося?</div></div>
+    <div class="l hit" data-roles="vsi" style="--cc:var(--c-vsi)"><div class="s">Хтось</div><div class="t">Та вона скакала, скакала, а тут гуп і упала…<br><i>(Можливо, всі розказують по-різному й перебивають один одного.)</i></div></div>
+    <div class="d hit" data-roles="likar">Лікар розглядає козу, міряє температуру.</div>
+    <div class="l hit" data-roles="vsi" style="--cc:var(--c-vsi)"><div class="s">Всі</div><div class="t">Перебиваючи один одного: Може, в неї залізо впало? В мене тут магній є! Антибіотика! Гідазепам! Карвалол!</div></div>
+    <div class="l hit" data-roles="likar" style="--cc:var(--c-likar)"><div class="s">Лікар</div><div class="t">Парацетамол пробували?</div></div>
+    <div class="d hit" data-roles="vsi">Всі махають головою.</div>
+    <div class="l hit" data-roles="likar" style="--cc:var(--c-likar)"><div class="s">Лікар</div><div class="t">Ну, я все зрозумів, ось направлення.</div></div>
+    <div class="d hit" data-roles="likar">Лікар їде.</div>
+    <div class="d hit" data-roles="kozovod vsi">Козовод вчитується, всі заглядають до нього.</div>
+    <div class="l hit" data-roles="bereza" style="--cc:var(--c-bereza)"><div class="s">Береза</div><div class="t">То що там?</div></div>
+    <div class="l hit" data-roles="kozovod" style="--cc:var(--c-kozovod)"><div class="s">Козовод</div><div class="t">Направлення… в морг.</div></div>
+    <div class="d hit" data-roles="vsi">Всі ахкають, хапаються за серце.</div>
+    <div class="l hit" data-roles="kozovod" style="--cc:var(--c-kozovod)"><div class="s">Козовод</div><div class="t">… Черга очікування — два місяці.</div></div>
+    <div class="l hit" data-roles="vsi" style="--cc:var(--c-vsi)"><div class="s">Всі</div><div class="t">Більше паніки, хтось плаче. «Та що нам робити ці два місяці?! Боже, яка була кізонька! Що ж ми будемо робити? Ой божечки, коза вмерла!»</div></div>
+    <div class="note">Ідея: лікар може дати укол, і коза сама оживає, а гроші на укол підуть на ЗСУ.</div>
+  </div>
+</section>
+
+<section class="scene" id="s6" data-title="Чортеня">
+  <div class="wrap">
+    <div class="head"><span class="n">6</span><h2>Чортеня за козою</h2></div>
+    <div class="l hit" data-roles="chort" style="--cc:var(--c-chort)"><div class="s">Чортеня</div><div class="t">То що, нарешті моя черга?</div></div>
+    <div class="d hit" data-roles="chort">Прибігає, намагається затягнути козу з собою. Потирає руки, розминається. Не може відтягнути козу, просить когось про допомогу. Намагається вкласти козу в пакетик з Albert Heijn чи подібний.</div>
+    <div class="d hit" data-roles="vsi">Всі в шоці, потирають очі. Звуки здивування й обурення. Хтось плаче.</div>
+  </div>
+</section>
+
+<section class="scene" id="s7" data-title="Донат">
+  <div class="wrap">
+    <div class="head"><span class="n">7</span><h2>Батюшка і донат</h2></div>
+    <div class="l hit" data-roles="bereza" style="--cc:var(--c-bereza)"><div class="s">Береза</div><div class="t">Позвіть хтось батюшку, хай він воскресить козу.</div></div>
+    <div class="l hit" data-roles="batyushka" style="--cc:var(--c-bat)"><div class="s">Батюшка</div><div class="t">Ні, ні. Я таким не займаюся, тим більше безкоштовно. Знаєте, скільки в мене таких кіз?</div></div>
+    <div class="l hit" data-roles="bereza" style="--cc:var(--c-bereza)"><div class="s">Береза</div><div class="t">А ми заплатимо! <i>(до аудиторії)</i> Правда ж, заплатимо?</div></div>
+    <div class="d hit" data-roles="batyushka">Думає.</div>
+    <div class="l hit" data-roles="batyushka" style="--cc:var(--c-bat)"><div class="s">Батюшка</div><div class="t">Тільки за донат, в мене тут є збір.<br><i>(Залежно від локації:)</i> Ну, мені ще потім в гості їхати, немає що колядникам дати. Або хіба що колядників пригостите?</div></div>
+    <div class="d hit" data-roles="kozovod">Козовод збирає донати й гостинці (можна в торбу чортеняти).</div>
+    <div class="d hit" data-roles="chort">Тим часом чортеня намагається запхати козу у великий мішок. Здається, знову береться до роботи.</div>
+    <div class="d hit" data-roles="vsi">Всі панікують, просять, моляться, драматично оплакують козу. Коли все зібрали, дуже дякують господарям.</div>
+  </div>
+</section>
+
+<section class="scene" id="s8" data-title="Свята вода">
+  <div class="wrap">
+    <div class="head"><span class="n">8</span><h2>Свята вода</h2></div>
+    <div class="l hit" data-roles="batyushka" style="--cc:var(--c-bat)"><div class="s">Батюшка</div><div class="t">Давайте святу воду, будете за півчу.</div></div>
+    <div class="d hit" data-roles="batyushka vsi">Батюшка хреститься, може бризкає водою, у позі молитви застигає.</div>
+    <div class="song hit" data-roles="batyushka vsi">
+      <h4>Мир і спокій цього дому</h4>
+      <p>Мир і спокій цього дому,<br>Тут немає місця злому.<br>Що це за чортівня?</p>
+      <p class="refrain">Півча: чортівня, чортівня, чортівняяяяя така</p>
+      <p class="src">Як співати: <a href="https://www.youtube.com/watch?v=fxQUwXFtZ_o&t=213s">1</a>, <a href="https://www.youtube.com/watch?v=kNBuS3Vbe-o">2</a>, <a href="https://www.youtube.com/watch?v=pVieNe0-GpQ&t=254s">3</a></p>
+    </div>
+    <div class="d hit" data-roles="chort kozovod">Чортеня лякається й тікає. По дорозі намагається забрати хоча б козовода чи когось іншого (а вони його палкою?).</div>
+  </div>
+</section>
+
+<section class="scene" id="s9" data-title="Воскресіння">
+  <div class="wrap">
+    <div class="head"><span class="n">9</span><h2>Коза воскресає</h2></div>
+    <div class="l hit" data-roles="batyushka" style="--cc:var(--c-bat)"><div class="s">Батюшка</div><div class="t">Окроплюю святою водоюююю,<br>оживляю своєю рукоюююю!<br>Коза, воскресиии із мертвиии!</div></div>
+    <div class="l hit" data-roles="vsi" style="--cc:var(--c-vsi)"><div class="s">Півча</div><div class="t">Із мертвих, із мертвих, із мертвииих!</div></div>
+    <div class="d hit" data-roles="koza">Коза сіпається й воскресає. Встає і коротко танцює під «Го го го коза» (один раз).</div>
+    <div class="song hit" data-roles="vsi koza">
+      <h4>Го го го коза (коротко)</h4>
+      <p>Го го го коза<br>Го го білая<br>Го го сірая<br>Го го бистрая!</p>
+    </div>
+    <div class="l hit" data-roles="kozovod" style="--cc:var(--c-kozovod)"><div class="s">Козовод</div><div class="t">Де коза ходить, там донати родять!<br>Де кози немає, там збір довго триває!</div></div>
+  </div>
+</section>
+
+<section class="scene" id="s10" data-title="Тайно">
+  <div class="wrap">
+    <div class="head"><span class="n">10</span><h2>Тайно, тайно</h2></div>
+    <div class="song hit" data-roles="vsi bereza">
+      <h4>Тайно, тайно</h4>
+      <p>Тайно, тайно по повіті<br>Пішла слава по всім світі<br>Матка сина породила<br>у ясельця положила.</p>
+      <p>Сінцем сінцем притрушає<br>Син до матки промовляє<br>Мамко моя не лякайся<br>Йсуса Христа не цурайся</p>
+      <p>Прилетіли янголята<br>взяли Йсуса на крилята<br>Та й понесли в піднебесся<br>а небеса ростворились</p>
+      <p>А небеса ростворились<br>та Ісусові вклонились</p>
+      <p class="refrain">Тайно, таайно по повіііііті<br>Пішла слАва по всім свііі ↓тіі↓</p>
+    </div>
+    <div class="d hit" data-roles="vsi">Всі вклоняються. Звучить так (слухайте аудіо в чаті).</div>
+  </div>
+</section>
+
+<section class="scene" id="s11" data-title="Кінець">
+  <div class="wrap">
+    <div class="head"><span class="n">11</span><h2>Закінчення коляди</h2></div>
+    <div class="l hit" data-roles="bereza" style="--cc:var(--c-bereza)"><div class="s">Береза</div><div class="t">Ми на тому, добрі люди,<br>Коляду кінчаєм,<br>Щастя долі цьому дому,<br>Всі щиро бажаєм.</div></div>
+    <p class="d" style="border:0;text-align:center;font-style:normal">або</p>
+    <div class="l hit" data-roles="bereza" style="--cc:var(--c-bereza)"><div class="s">Береза</div><div class="t">На цьому ми коляду кінчаєм<br>Миру й щастя вам бажаєм<br>З новим роком вас вітаєм<br>Бувайте здорові!</div></div>
+  </div>
+</section>
+</main>
+
+<style>
+footer{padding:40px 16px 60px;color:var(--muted);font-size:14px;text-align:center}
+</style>
+<footer><div class="wrap">Текст сценарію з файлу «Вертеп_2026». Це репетиційна версія, реплік у скрипті можна змінювати на ходу.</div></footer>
+
+<script>
+(function(){
+  var roles=[
+    ["koza","Коза","--c-koza"],["kozovod","Козовод","--c-kozovod"],["chort","Чортеня","--c-chort"],
+    ["batyushka","Батюшка","--c-bat"],["likar","Лікар","--c-likar"],["bereza","Береза","--c-bereza"],["vsi","Колядувальники","--c-vsi"],["baba","Баба","--c-baba"]
+  ];
+  var chips=document.getElementById('chips'),active=null,main=document.querySelector('main');
+  function mk(id,label,cv){
+    var b=document.createElement('button');b.type='button';b.className='chip'+(id?'':' all');b.textContent=label;
+    b.setAttribute('aria-pressed',id?'false':'true');b.dataset.role=id||'';
+    if(cv)b.style.setProperty('--cc','var('+cv+')');
+    b.addEventListener('click',function(){set(id)});chips.appendChild(b);
+  }
+  mk('', 'Усі');
+  roles.forEach(function(r){mk(r[0],r[1],r[2])});
+  function set(id){
+    active=id;
+    Array.prototype.forEach.call(chips.querySelectorAll('.chip'),function(c){c.setAttribute('aria-pressed',String(c.dataset.role===(id||'')))});
+    main.classList.toggle('dim',!!id);
+    document.querySelectorAll('[data-roles]').forEach(function(el){
+      var r=el.getAttribute('data-roles').split(' ');
+      var hit=!id||r.indexOf(id)>-1;
+      el.classList.toggle('hit',hit);
+    });
+  }
+  document.getElementById('dirs').addEventListener('change',function(e){main.classList.toggle('nod',!e.target.checked)});
+  var jump=document.getElementById('jump');
+  document.querySelectorAll('section.scene').forEach(function(s,i){
+    var a=document.createElement('a');a.href='#'+s.id;a.textContent=(i+1);a.title=s.querySelector('h2').textContent;jump.appendChild(a);
+  });
+  set(null);
+
+  var root=document.documentElement,tb=document.getElementById('theme');
+  function paint(t){
+    root.setAttribute('data-theme',t);
+    tb.textContent=t==='dark'?'☀ Світла тема':'☾ Темна тема';
+  }
+  var saved=null;
+  try{saved=localStorage.getItem('vertep-theme')}catch(e){}
+  paint(saved==='dark'||saved==='light'?saved:(root.getAttribute('data-theme')==='dark'?'dark':'light'));
+  tb.addEventListener('click',function(){
+    var n=root.getAttribute('data-theme')==='dark'?'light':'dark';
+    paint(n);
+    try{localStorage.setItem('vertep-theme',n)}catch(e){}
+  });
+})();
+</script>
+</body>
+</html>
